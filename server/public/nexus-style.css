@@ -635,3 +635,22 @@ textarea:focus {
     padding: 9px 10px;
   }
 }
+.nexus-watermark {
+    width: 100%;
+    padding: 14px 10px;
+    text-align: center;
+    font-size: 11px;
+    color: #85839a;
+    opacity: 0.75;
+    letter-spacing: 0.5px;
+}
+
+.nexus-watermark span {
+    color: #8b5cf6;
+    padding: 0 3px;
+}
+
+.nexus-watermark strong {
+    color: #a78bfa;
+    font-weight: 700;
+}
