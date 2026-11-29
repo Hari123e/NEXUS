@@ -923,3 +923,41 @@ textarea:focus {
   background: transparent;
   color: #aaa7c0;
 }
+
+/* iOS SAFE AREA SUPPORT */
+@supports (padding: env(safe-area-inset-top)) {
+  @media (max-width: 650px) {
+    .app-page {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .login-page {
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .message-form {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+  }
+}
+
+/* iOS SAFE AREA SUPPORT */
+@supports (padding: env(safe-area-inset-top)) {
+  @media (max-width: 650px) {
+    .app-page {
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .login-page {
+      padding-top: max(16px, env(safe-area-inset-top));
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+
+    .message-form {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+  }
+}

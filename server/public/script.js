@@ -168,16 +168,72 @@ async function showNotificationPopupIfNeeded() {
     }
 }
 
+function isNexusIOS() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
+
+function isNexusStandalone() {
+    return navigator.standalone === true ||
+        window.matchMedia("(display-mode: standalone)").matches;
+}
+
+function showNotificationUnavailable(message) {
+    updateNotificationUI(false, message);
+
+    const enableButton = $("#enableNotifications");
+    const disableButton = $("#disableNotifications");
+
+    if (enableButton) enableButton.hidden = true;
+    if (disableButton) disableButton.hidden = true;
+
+    hideNotificationPopup();
+}
+
 async function initializePushNotifications() {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
-        updateNotificationUI(false, "Push notifications are not supported by this browser.");
+    const ios = isNexusIOS();
+    const standalone = isNexusStandalone();
+
+    if (ios && !standalone) {
+        showNotificationUnavailable(
+            "To enable notifications on iPhone or iPad, add NEXUS to your Home Screen, then open it from its icon."
+        );
+        return;
+    }
+
+    if (!("Notification" in window)) {
+        showNotificationUnavailable(
+            "Notifications are not supported by this browser."
+        );
+        return;
+    }
+
+    if (!("serviceWorker" in navigator)) {
+        showNotificationUnavailable(
+            "This browser does not support the service worker required for notifications."
+        );
+        return;
+    }
+
+    if (!("PushManager" in window)) {
+        showNotificationUnavailable(
+            "Web Push is not available in this browser or app mode. Try an updated supported browser."
+        );
+        return;
+    }
+
+    if (Notification.permission === "denied") {
+        showNotificationUnavailable(
+            "Notifications are blocked. Allow them in your browser or device settings, then reopen NEXUS."
+        );
         return;
     }
 
     try {
         pushRegistration = await navigator.serviceWorker.register("/sw.js");
 
-        const subscription = await pushRegistration.pushManager.getSubscription();
+        const subscription =
+            await pushRegistration.pushManager.getSubscription();
 
         updateNotificationUI(
             !!subscription,
@@ -187,12 +243,24 @@ async function initializePushNotifications() {
         );
     } catch (error) {
         console.error("Notification initialization failed:", error);
-        updateNotificationUI(false, "Could not initialize notifications.");
+        updateNotificationUI(false, "Could not initialize notifications. Check your browser settings and try again.");
     }
 }
 
 async function enablePushNotifications() {
     try {
+        if (!("Notification" in window)) {
+            throw new Error("Notifications are not supported by this browser.");
+        }
+
+        if (!("PushManager" in window)) {
+            throw new Error(
+                isNexusIOS() && !isNexusStandalone()
+                    ? "First add NEXUS to your Home Screen and open the installed app."
+                    : "Web Push is not available in this browser or app mode."
+            );
+        }
+
         if (!pushRegistration) {
             await initializePushNotifications();
         }
