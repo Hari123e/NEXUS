@@ -1493,4 +1493,155 @@ $$('[data-action="logout"]').forEach((button) => {
 // START APPLICATION
 // ==========================================
 
+// Register PWA service worker independently of push notifications
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error("PWA service worker registration failed:", error);
+    });
+}
+
 checkSession();
+
+// ==========================================
+// ==========================================
+// NEXUS PWA INSTALL PROMPT + SLIDING BANNER
+// ==========================================
+
+let deferredInstallPrompt = null;
+let installBannerTimer = null;
+
+const installPopup = document.getElementById("installPopup");
+const installAppBtn = document.getElementById("installAppBtn");
+const installLaterBtn = document.getElementById("installLaterBtn");
+
+const installBanner = document.getElementById("installBanner");
+const installBannerBtn = document.getElementById("installBannerBtn");
+const installBannerLaterBtn = document.getElementById("installBannerLaterBtn");
+
+const installSevenDays = 7 * 24 * 60 * 60 * 1000;
+
+function isNexusInstalled() {
+    return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+}
+
+function hideInstallPopup() {
+    installPopup?.classList.remove("show");
+}
+
+function hideInstallBanner() {
+    installBanner?.classList.remove("show");
+}
+
+function scheduleInstallBanner() {
+    clearTimeout(installBannerTimer);
+
+    installBannerTimer = setTimeout(() => {
+        if (deferredInstallPrompt && !isNexusInstalled()) {
+            hideInstallPopup();
+            installBanner?.classList.add("show");
+        }
+    }, 10000);
+}
+
+async function installNexus() {
+    if (!deferredInstallPrompt) return;
+
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+
+    hideInstallPopup();
+    hideInstallBanner();
+
+    try {
+        await promptEvent.prompt();
+        const result = await promptEvent.userChoice;
+
+        if (result.outcome === "accepted") {
+            console.log("NEXUS installation accepted.");
+        }
+    } catch (error) {
+        console.error("NEXUS installation prompt failed:", error);
+    }
+}
+
+window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+
+    if (isNexusInstalled()) return;
+
+    let popupDismissedAt = 0;
+    let bannerDismissedAt = 0;
+
+    try {
+        popupDismissedAt =
+            Number(localStorage.getItem("nexusInstallDismissedAt")) || 0;
+
+        bannerDismissedAt =
+            Number(localStorage.getItem("nexusInstallBannerDismissedAt")) || 0;
+    } catch (error) {
+        console.warn("Install preferences unavailable.");
+    }
+
+    if (Date.now() - bannerDismissedAt < installSevenDays) return;
+
+    if (Date.now() - popupDismissedAt < installSevenDays) {
+        scheduleInstallBanner();
+        return;
+    }
+
+    setTimeout(() => {
+        if (deferredInstallPrompt && !isNexusInstalled()) {
+            installPopup?.classList.add("show");
+        }
+    }, 2000);
+});
+
+installAppBtn?.addEventListener("click", installNexus);
+installBannerBtn?.addEventListener("click", installNexus);
+
+installLaterBtn?.addEventListener("click", () => {
+    try {
+        localStorage.setItem("nexusInstallDismissedAt", String(Date.now()));
+    } catch (error) {
+        console.warn("Could not save install preference.");
+    }
+
+    hideInstallPopup();
+    scheduleInstallBanner();
+});
+
+installBannerLaterBtn?.addEventListener("click", () => {
+    try {
+        localStorage.setItem(
+            "nexusInstallBannerDismissedAt",
+            String(Date.now())
+        );
+    } catch (error) {
+        console.warn("Could not save banner preference.");
+    }
+
+    clearTimeout(installBannerTimer);
+    hideInstallBanner();
+});
+
+window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    clearTimeout(installBannerTimer);
+
+    hideInstallPopup();
+    hideInstallBanner();
+
+    try {
+        localStorage.removeItem("nexusInstallDismissedAt");
+        localStorage.removeItem("nexusInstallBannerDismissedAt");
+    } catch (error) {
+        console.warn("Could not update install preferences.");
+    }
+});
+
+if (isNexusInstalled()) {
+    hideInstallPopup();
+    hideInstallBanner();
+}

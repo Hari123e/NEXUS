@@ -698,3 +698,156 @@ textarea:focus {
     font-size: 10px;
   }
 }
+
+/* NEXUS PWA INSTALL POPUP */
+.install-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 5, 15, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.install-popup.show {
+  display: flex;
+}
+
+.install-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 26px;
+  text-align: center;
+  background: #171529;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.install-logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 16px;
+  object-fit: contain;
+}
+
+.install-card h2 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 22px;
+}
+
+.install-card p {
+  margin: 0 0 22px;
+  color: #aaa7c0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.install-action {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: #8b5cf6;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.install-later {
+  margin-top: 12px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #aaa7c0;
+}
+
+/* NEXUS SLIDING INSTALL BANNER */
+.install-banner {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  z-index: 100000;
+  width: calc(100% - 24px);
+  max-width: 460px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #171529;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  border-radius: 14px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -130%);
+  transition: transform 0.35s ease, opacity 0.35s ease, visibility 0.35s;
+}
+
+.install-banner.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.install-banner img {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.install-banner-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.install-banner-info strong {
+  color: #fff;
+  font-size: 14px;
+}
+
+.install-banner-info span {
+  color: #aaa7c0;
+  font-size: 11px;
+}
+
+.install-banner button {
+  border: 0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: #8b5cf6;
+  color: white;
+  font-weight: 700;
+}
+
+.install-banner button:last-child {
+  padding: 5px 8px;
+  background: transparent;
+  color: #aaa7c0;
+  font-size: 20px;
+}
+
+@media (max-width: 360px) {
+  .install-banner {
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .install-banner-info span {
+    font-size: 10px;
+  }
+
+  .install-banner button {
+    padding: 8px;
+    font-size: 12px;
+  }
+}
