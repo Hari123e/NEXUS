@@ -125,6 +125,49 @@ function updateNotificationUI(enabled, message) {
     if (disableButton) disableButton.hidden = !enabled;
 }
 
+const notificationPopupDismissKey = "nexusNotificationPopupDismissed";
+
+function hideNotificationPopup() {
+    $("#notificationPopup")?.classList.remove("show");
+}
+
+function showNotificationPopup() {
+    $("#notificationPopup")?.classList.add("show");
+}
+
+async function showNotificationPopupIfNeeded() {
+    if (
+        !$("#notificationPopup") ||
+        !("Notification" in window) ||
+        !("serviceWorker" in navigator) ||
+        !("PushManager" in window) ||
+        Notification.permission === "denied" ||
+        !pushRegistration
+    ) {
+        hideNotificationPopup();
+        return;
+    }
+
+    try {
+        const subscription =
+            await pushRegistration.pushManager.getSubscription();
+
+        if (subscription) {
+            localStorage.removeItem(notificationPopupDismissKey);
+            hideNotificationPopup();
+            return;
+        }
+
+        if (localStorage.getItem(notificationPopupDismissKey) !== "1") {
+            showNotificationPopup();
+        } else {
+            hideNotificationPopup();
+        }
+    } catch (error) {
+        console.error("Could not check notification subscription:", error);
+    }
+}
+
 async function initializePushNotifications() {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
         updateNotificationUI(false, "Push notifications are not supported by this browser.");
@@ -184,10 +227,14 @@ async function enablePushNotifications() {
         });
 
         updateNotificationUI(true, "Notifications are enabled on this device.");
+        localStorage.removeItem(notificationPopupDismissKey);
+        hideNotificationPopup();
         showToast("Notifications enabled!");
+        return true;
     } catch (error) {
         console.error("Enable notifications failed:", error);
         showToast(error.message || "Could not enable notifications.");
+        return false;
     }
 }
 
@@ -220,6 +267,13 @@ async function disablePushNotifications() {
         showToast(error.message || "Could not disable notifications.");
     }
 }
+
+$("#allowNotificationPopupBtn")?.addEventListener("click", enablePushNotifications);
+
+$("#laterNotificationPopupBtn")?.addEventListener("click", () => {
+    localStorage.setItem(notificationPopupDismissKey, "1");
+    hideNotificationPopup();
+});
 
 $("#enableNotifications").addEventListener("click", enablePushNotifications);
 $("#disableNotifications").addEventListener("click", disablePushNotifications);
@@ -307,6 +361,7 @@ async function handleAuthenticatedUser(user) {
     ]);
 
     await initializePushNotifications();
+    await showNotificationPopupIfNeeded();
     connectWebSocket();
 }
 
@@ -788,6 +843,11 @@ if (activeGroup) {
     await loadGroups();
 } else {
     await loadConversations();
+}
+
+if (localStorage.getItem(notificationPopupDismissKey) === "1") {
+    localStorage.removeItem(notificationPopupDismissKey);
+    await showNotificationPopupIfNeeded();
 }
      } catch (error) {
         showToast(error.message);

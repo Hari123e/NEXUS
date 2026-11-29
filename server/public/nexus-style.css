@@ -851,3 +851,75 @@ textarea:focus {
     font-size: 12px;
   }
 }
+
+/* NEXUS NOTIFICATION PERMISSION POPUP */
+.notification-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 5, 15, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.notification-popup.show {
+  display: flex;
+}
+
+.notification-popup-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 26px;
+  text-align: center;
+  background: #171529;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.notification-popup-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(139, 92, 246, 0.15);
+  border-radius: 16px;
+  font-size: 30px;
+}
+
+.notification-popup-card h2 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 21px;
+}
+
+.notification-popup-card p {
+  margin: 0 0 22px;
+  color: #aaa7c0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.notification-popup-allow {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: #8b5cf6;
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.notification-popup-later {
+  margin-top: 12px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #aaa7c0;
+}
