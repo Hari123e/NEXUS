@@ -100,6 +100,132 @@ function showToast(message) {
 }
 
 // ==========================================
+// PUSH NOTIFICATIONS
+// ==========================================
+
+let pushRegistration = null;
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding)
+        .replace(/-/g, "+")
+        .replace(/_/g, "/");
+
+    const rawData = atob(base64);
+    return Uint8Array.from(rawData, (char) => char.charCodeAt(0));
+}
+
+function updateNotificationUI(enabled, message) {
+    const status = $("#notificationStatus");
+    const enableButton = $("#enableNotifications");
+    const disableButton = $("#disableNotifications");
+
+    if (status) status.textContent = message;
+    if (enableButton) enableButton.hidden = enabled;
+    if (disableButton) disableButton.hidden = !enabled;
+}
+
+async function initializePushNotifications() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        updateNotificationUI(false, "Push notifications are not supported by this browser.");
+        return;
+    }
+
+    try {
+        pushRegistration = await navigator.serviceWorker.register("/sw.js");
+
+        const subscription = await pushRegistration.pushManager.getSubscription();
+
+        updateNotificationUI(
+            !!subscription,
+            subscription
+                ? "Notifications are enabled on this device."
+                : "Notifications are not enabled on this device."
+        );
+    } catch (error) {
+        console.error("Notification initialization failed:", error);
+        updateNotificationUI(false, "Could not initialize notifications.");
+    }
+}
+
+async function enablePushNotifications() {
+    try {
+        if (!pushRegistration) {
+            await initializePushNotifications();
+        }
+
+        if (!pushRegistration) {
+            throw new Error("Service worker is unavailable.");
+        }
+
+        const permission = await Notification.requestPermission();
+
+        if (permission !== "granted") {
+            throw new Error("Notification permission was not granted.");
+        }
+
+        const config = await apiRequest("/api/push/config");
+
+        let subscription =
+            await pushRegistration.pushManager.getSubscription();
+
+        if (!subscription) {
+            subscription = await pushRegistration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(config.publicKey)
+            });
+        }
+
+        await apiRequest("/api/push/subscribe", {
+            method: "POST",
+            body: JSON.stringify({
+                subscription: subscription.toJSON()
+            })
+        });
+
+        updateNotificationUI(true, "Notifications are enabled on this device.");
+        showToast("Notifications enabled!");
+    } catch (error) {
+        console.error("Enable notifications failed:", error);
+        showToast(error.message || "Could not enable notifications.");
+    }
+}
+
+async function disablePushNotifications() {
+    try {
+        if (!pushRegistration) {
+            await initializePushNotifications();
+        }
+
+        if (!pushRegistration) return;
+
+        const subscription =
+            await pushRegistration.pushManager.getSubscription();
+
+        if (subscription) {
+            await apiRequest("/api/push/subscribe", {
+                method: "DELETE",
+                body: JSON.stringify({
+                    endpoint: subscription.endpoint
+                })
+            });
+
+            await subscription.unsubscribe();
+        }
+
+        updateNotificationUI(false, "Notifications are disabled on this device.");
+        showToast("Notifications disabled.");
+    } catch (error) {
+        console.error("Disable notifications failed:", error);
+        showToast(error.message || "Could not disable notifications.");
+    }
+}
+
+$("#enableNotifications").addEventListener("click", enablePushNotifications);
+$("#disableNotifications").addEventListener("click", disablePushNotifications);
+
+
+// ==========================================
 // LOGIN
 // ==========================================
 
@@ -171,12 +297,8 @@ async function handleAuthenticatedUser(user) {
     appPage.classList.remove("hidden");
 
     $("#profileName").textContent = user.username;
-    $("#profileAvatar").textContent =
-        user.username.charAt(0).toUpperCase();
-
-    $("#topbarAvatar").textContent =
-        user.username.charAt(0).toUpperCase();
-
+    $("#profileAvatar").textContent = user.username.charAt(0).toUpperCase();
+    $("#topbarAvatar").textContent = user.username.charAt(0).toUpperCase();
     $("#settingsUsername").textContent = user.username;
 
     await Promise.all([
@@ -184,6 +306,7 @@ async function handleAuthenticatedUser(user) {
         loadContacts()
     ]);
 
+    await initializePushNotifications();
     connectWebSocket();
 }
 

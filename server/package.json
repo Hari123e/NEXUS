@@ -21,6 +21,7 @@
     "matrix-js-sdk": "^45.1.0",
     "pg": "^8.23.1",
     "pg-connection-string": "^2.14.1",
+    "web-push": "^4.0.0",
     "ws": "^8.23.0"
   },
   "devDependencies": {
@@ -29,6 +30,7 @@
     "@types/express": "^5.0.3",
     "@types/node": "^22.15.30",
     "@types/pg": "^8.23.1",
+    "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
     "tsx": "^4.19.4",
     "typescript": "^5.8.3"

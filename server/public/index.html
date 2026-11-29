@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090a12">
+  <link rel="manifest" href="/manifest.webmanifest">
   <title>NEXUS | Private Messenger</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="nexus-style.css">
@@ -283,7 +284,12 @@
           <h3>Settings</h3>
           <p class="section-description">Your NEXUS account and preferences.</p>
 
-          <div class="setting-item">
+            <div>
+    <h4>Privacy & Security</h4>
+    <p>Your account uses authenticated sessions.</p>
+  </div>
+</div>
+<div class="setting-item">
             <div>
               <h4>Account</h4>
               <p id="settingsUsername">Signed in account</p>
@@ -296,6 +302,18 @@
               <p>Your account uses authenticated sessions.</p>
             </div>
           </div>
+<div class="setting-item">
+  <div>
+    <h4>Push Notifications</h4>
+    <p id="notificationStatus">Notifications are not enabled on this device.</p>
+    <button id="enableNotifications" class="primary-btn" type="button">
+      Enable Notifications
+    </button>
+    <button id="disableNotifications" class="secondary-btn" type="button" hidden>
+      Disable Notifications
+    </button>
+  </div>
+</div>
 
           <div class="setting-item">
             <div>

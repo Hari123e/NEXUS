@@ -4,6 +4,7 @@ import {
   broadcastToConversation,
   broadcastReadReceipt
 } from "../realtime.js";
+import { notifyConversationMembers } from "../push.js";
 
 const router = Router();
 
@@ -384,6 +385,7 @@ const savedMessage = {
 
 // Deliver only after the database successfully saves it.
 broadcastToConversation(conversationId, savedMessage);
+void notifyConversationMembers(conversationId, user.id);
 
 return res.status(201).json({
   message: savedMessage

@@ -1,6 +1,5 @@
 import { createServer } from "node:http";
 import { setupRealtime } from "./realtime.js";
-import { readFile } from "node:fs/promises";
 import express from "express";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,6 +12,7 @@ import adminRouter from "./routes/admin.js";
 import conversationsRouter from "./routes/conversations.js";
 import contactsRouter from "./routes/contacts.js";
 import groupsRouter from "./routes/groups.js";
+import pushRouter from "./routes/push.js";
 import { requireUser } from "./middleware/requireUser.js";
 import { requireAuthenticated } from "./middleware/requireAuthenticated.js";
 import { createInvitationHandler } from "./routes/invitations.js";
@@ -29,18 +29,14 @@ const PORT = Number(process.env.PORT) || 3000;
 
 
 app.use(
-    helmet({
-        contentSecurityPolicy: {
-            directives: {
-                scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
-                connectSrc: [
-                    "'self'",
-                    "https://matrix-client.matrix.org",
-                    "https://account.matrix.org"
-                ]
-            }
-        }
-    })
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        scriptSrc: ["\x27self\x27", "\x27wasm-unsafe-eval\x27"],
+        connectSrc: ["\x27self\x27"]
+      }
+    }
+  })
 );
 
 app.use(express.json({ limit: "10kb" }));
@@ -66,49 +62,14 @@ app.get("/api/health", (_req, res) => {
     service: "NEXUS Backend"
   });
 });
-// Public Matrix configuration
-app.get("/api/matrix/config", async (_req, res) => {
-    try {
-        const configPath = resolve(
-            dirname(fileURLToPath(import.meta.url)),
-            "../.matrix-client.json"
-        );
-
-        const config = JSON.parse(
-            await readFile(configPath, "utf8")
-        );
-
-        if (
-            typeof config.homeserver !== "string" ||
-            typeof config.client_id !== "string"
-        ) {
-            return res.status(500).json({
-                error: "Invalid Matrix configuration."
-            });
-        }
-
-        res.set("Cache-Control", "no-store");
-
-        return res.json({
-            homeserver: config.homeserver,
-            client_id: config.client_id
-        });
-
-    } catch {
-        return res.status(503).json({
-            error: "Matrix configuration unavailable."
-        });
-    }
-});
 app.use(express.static(publicDir));
 app.use("/api/auth", authLimiter, authRouter);
 app.post("/api/invitations", requireAuthenticated, createInvitationHandler);
 app.use("/api/admin", adminRouter);
 app.use("/api/contacts", requireUser, contactsRouter);
-app.use("/api/groups", requireUser, groupsRouter);app.use("/api/conversations", requireUser, conversationsRouter);
-app.use("/api/contacts", requireUser, contactsRouter);
 app.use("/api/conversations", requireUser, conversationsRouter);
 app.use("/api/groups", requireUser, groupsRouter);
+app.use("/api/push", requireUser, pushRouter);
 
 const httpServer = createServer(app);
 
