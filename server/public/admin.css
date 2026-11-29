@@ -454,3 +454,45 @@ button {
     }
 
 }
+/* MOBILE SCREEN OPTIMIZATION */
+@media (max-width: 650px) {
+    html,
+    body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .admin-login {
+        min-height: calc(100dvh - 34px);
+        padding: 14px;
+    }
+
+    .dashboard {
+        min-height: calc(100dvh - 34px);
+    }
+
+    .admin-main {
+        min-width: 0;
+    }
+
+    .admin-section {
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .admin-header {
+        min-width: 0;
+        padding: 12px;
+    }
+
+    .panel,
+    .stat-card {
+        min-width: 0;
+        padding: 14px;
+    }
+
+    .nexus-watermark {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+}

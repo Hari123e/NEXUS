@@ -129,3 +129,34 @@ footer {
     border-radius: 9px;
     font-size: 12px;
 }
+/* MOBILE SCREEN OPTIMIZATION */
+@media (max-width: 650px) {
+    html,
+    body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    body {
+        min-height: calc(100dvh - 34px);
+        padding: 14px;
+        align-items: center;
+    }
+
+    .container {
+        max-width: 410px;
+    }
+
+    .logo {
+        margin-bottom: 18px;
+    }
+
+    .register-card {
+        padding: 20px;
+    }
+
+    .nexus-watermark {
+        padding: 8px 10px;
+        font-size: 10px;
+    }
+}

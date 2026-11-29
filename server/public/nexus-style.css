@@ -654,3 +654,47 @@ textarea:focus {
     color: #a78bfa;
     font-weight: 700;
 }
+
+/* NEXUS MOBILE SCREEN OPTIMIZATION */
+@media (max-width: 650px) {
+  html,
+  body {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  .login-page {
+    min-height: calc(100dvh - 34px);
+    padding: 16px 14px;
+  }
+
+  .app-page {
+    min-height: calc(100dvh - 34px);
+  }
+
+  .main-area {
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 10px;
+  }
+
+  .chat-layout {
+    height: calc(100dvh - 205px);
+    min-height: 0;
+  }
+
+  .chat-window,
+  .chat-list-panel {
+    min-height: 0;
+  }
+
+  .nexus-watermark {
+    padding: 8px 10px;
+    font-size: 10px;
+  }
+}
