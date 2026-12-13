@@ -1773,3 +1773,43 @@ if (isNexusInstalled()) {
     hideInstallPopup();
     hideInstallBanner();
 }
+
+const iosInstallPopup = document.getElementById("iosInstallPopup");
+const iosInstallDoneBtn = document.getElementById("iosInstallDoneBtn");
+const iosInstallLaterBtn = document.getElementById("iosInstallLaterBtn");
+const iosInstallDismissKey = "nexusIOSInstallDismissedAt";
+
+function hideIOSInstallGuide() {
+    iosInstallPopup?.classList.remove("show");
+}
+
+function dismissIOSInstallGuide() {
+    try {
+        localStorage.setItem(iosInstallDismissKey, String(Date.now()));
+    } catch (error) {
+        console.warn("Could not save iOS install preference.");
+    }
+    hideIOSInstallGuide();
+}
+
+iosInstallDoneBtn?.addEventListener("click", dismissIOSInstallGuide);
+iosInstallLaterBtn?.addEventListener("click", dismissIOSInstallGuide);
+
+if (isNexusIOS() && !isNexusInstalled()) {
+    let iosDismissedAt = 0;
+
+    try {
+        iosDismissedAt =
+            Number(localStorage.getItem(iosInstallDismissKey)) || 0;
+    } catch (error) {
+        console.warn("Could not read iOS install preference.");
+    }
+
+    if (Date.now() - iosDismissedAt >= installSevenDays) {
+        setTimeout(() => {
+            if (isNexusIOS() && !isNexusInstalled()) {
+                iosInstallPopup?.classList.add("show");
+            }
+        }, 2500);
+    }
+}

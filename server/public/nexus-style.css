@@ -961,3 +961,14 @@ textarea:focus {
     }
   }
 }
+
+
+/* iOS HOME SCREEN INSTALL GUIDE */
+#iosInstallPopup {
+  z-index: 100001;
+}
+
+#iosInstallPopup .install-card {
+  max-height: 85vh;
+  overflow-y: auto;
+}
